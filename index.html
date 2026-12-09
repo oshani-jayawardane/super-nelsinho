@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#171631" />
+  <meta name="description" content="A tiny good-luck quest for a very big PhD defense." />
+  <title>Super PhD Bros — The Final Defense</title>
+  <style>
+    :root { --ink:#222449; --lavender:#e5daff; --pink:#f493c4; --gold:#ffcf79; --cream:#fff9e8; }
+    *{box-sizing:border-box}
+    html{background:#171631}
+    body{margin:0; min-height:100vh; color:var(--cream); font-family:ui-rounded, system-ui, -apple-system, 'Segoe UI',sans-serif;
+      background:radial-gradient(ellipse at 50% 3%,#4f3b86 0%,#242044 48%,#171631 100%);
+      padding:clamp(16px,3vw,28px) 14px 26px; display:flex; flex-direction:column; align-items:center; gap:16px;}
+    .masthead{text-align:center; max-width:800px}
+    .eyebrow{color:#f9d59c;font-size:11px;font-weight:900;letter-spacing:.24em;text-transform:uppercase;margin:0 0 8px}
+    h1{font-size:clamp(25px,5vw,49px);line-height:1.03;letter-spacing:-.045em;margin:0;font-weight:1000;text-shadow:0 5px 0 #211c41}
+    h1 em{font-style:normal;color:#ffc67c} h1 span{color:#ff9fcb}
+    .subtitle{margin:11px 0 0;color:#d9cfef;font-size:clamp(12px,2.4vw,15px)}
+    .game-shell{width:min(1060px,100%);border:5px solid #f4c7ed;border-radius:21px;overflow:hidden;
+      background:#a0d8f4; box-shadow:0 12px 0 #4b3465,0 24px 55px #0c0b2490;position:relative;}
+    canvas{display:block;width:100%;height:auto;aspect-ratio:960/490;image-rendering:auto;touch-action:manipulation;cursor:pointer}
+    .hud{position:absolute;top:0;left:0;right:0;display:flex;align-items:flex-start;gap:12px;justify-content:space-between;
+      padding:12px;pointer-events:none;color:#28224c;font-size:12px;font-weight:1000;letter-spacing:.02em}
+    .hud-pill{background:#fff9e7ec;padding:8px 11px;border:3px solid #5d4a78;border-radius:11px;box-shadow:0 4px 0 #5d4a78;white-space:nowrap}
+    .meter{width: min(270px,33%);height:17px; border:3px solid #5d4a78; border-radius:99px; background:#fff1fa;box-shadow:0 3px 0 #5d4a78; overflow:hidden;margin-top:5px}
+    .meter > i{display:block;height:100%;background:linear-gradient(90deg,#f692bd,#ffcf79);width:0%;transition:width .12s linear;border-radius:99px}
+    .hud.hide{visibility:hidden}
+    .controls{display:flex;align-items:center;justify-content:space-between;gap:10px;width:min(1060px,100%);}
+    .hint{font-size:12px;color:#d9cfee;line-height:1.6;max-width:570px}
+    .hint strong{color:#fff8eb}
+    .jump{border:3px solid #fff1cf;box-shadow:0 6px 0 #8f427a;background:linear-gradient(#ff98bf,#f46ca9);
+      color:#31223a;font-weight:1000;font-size:16px;letter-spacing:.04em;padding:14px 30px;border-radius:17px;
+      min-width:150px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+    .jump:active{transform:translateY(5px);box-shadow:0 1px 0 #8f427a}
+    .footer-note{color:#b6a7d1;font-size:11px;text-align:center;line-height:1.5}
+    .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+      background:#171631b8;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);padding:16px;overflow:auto;z-index:5}
+    .overlay[hidden]{display:none}
+    .start-card{width:min(480px,100%);border:4px solid #ffe7ab; border-radius:22px;background:#fff9ed;
+      color:#302747;text-align:center;padding:clamp(17px,3.8vw,32px);box-shadow:0 8px 0 #7e568f,0 25px 50px #170f39aa}
+    .start-emoji{font-size:clamp(25px,5vw,43px);margin:0 0 2px}
+    .start-card h2{font-size:clamp(20px,4vw,33px);margin:4px 0 12px;line-height:1.08;letter-spacing:-.035em}
+    .start-card p{line-height:1.5;margin:0 auto 18px;max-width:350px;font-size:clamp(12px,2.5vw,15px)}
+    .tag{display:inline-block;background:#fce1ef;border:2px solid #ef9dc4;border-radius:99px;color:#763f64;
+      font-size:11px;font-weight:900;padding:7px 10px;margin-bottom:10px}
+    .primary{font:inherit;font-size:14px;font-weight:1000;letter-spacing:.04em;color:#38284d;border:3px solid #4e315e;
+      background:#ffcf79;border-radius:12px;padding:13px 20px;box-shadow:0 5px 0 #4e315e;cursor:pointer}
+    .primary:active{transform:translateY(4px);box-shadow:0 1px 0 #4e315e}
+    .start-card .small{font-size:11px;color:#81708f;margin-top:13px;margin-bottom:0}
+    .win-overlay{position:fixed;inset:0;align-items:safe center;padding:18px;overflow-y:auto;z-index:20}
+    .win-wrap{width:min(680px,100%);text-align:center; margin:auto}
+    .win-title{background:#312448;color:#fff9ec;display:inline-block;font-size:clamp(15px,3.6vw,23px);
+      padding:11px 19px;border:3px solid #ffe0ab;border-radius:12px;box-shadow:0 4px 0 #a76592;margin:0 0 15px}
+    .certificate{color:#423249;background:#fff9e8;position:relative;text-align:center;padding:clamp(18px,4vw,32px) clamp(18px,4vw,44px);
+      border:9px double #d5aa5a;border-radius:3px;box-shadow:0 10px 0 #876396,0 28px 50px #130e2b88;
+      background-image:radial-gradient(circle at 7% 12%,#f7e6d8 0 4px,transparent 5px),radial-gradient(circle at 93% 88%,#f7e6d8 0 4px,transparent 5px);}
+    .cert-crown{font-size:33px;line-height:1}
+    .cert-kicker{letter-spacing:.2em;font-weight:1000;font-size:clamp(8px,1.7vw,11px);margin:12px auto;color:#91623c}
+    .certificate h2{font-family:Georgia,serif;color:#634573;font-size:clamp(23px,4vw,35px);line-height:1.1;margin:7px 0 15px}
+    .cert-under{font-family:Georgia,serif;font-size:clamp(11px,2.3vw,15px);font-style:italic;margin:0}
+    .cert-name{font-family:Georgia,serif;font-weight:bold;font-size:clamp(22px,5vw,38px);line-height:1.1;color:#b35186;
+      margin:12px auto;border-bottom:2px solid #d3ac74;display:block;max-width:90%;padding:0 0 7px;overflow-wrap:anywhere}
+    .cert-body{font-size:clamp(11px,2.4vw,15px);line-height:1.6;margin:12px auto 16px;max-width:510px}
+    .signature{font:italic clamp(23px,5.5vw,39px) 'Brush Script MT','Segoe Script',Georgia,serif;color:#bb5b88;margin:8px 0 0}
+    .sig-label{font-size:11px;color:#8a6e79;margin-top:3px}
+    .cert-bottom{font-size:10px;font-style:italic;color:#9c8577;margin-top:17px}
+    .win-buttons{margin-top:17px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+    .win-buttons .primary{background:#ffcf79}
+    .win-buttons .secondary{background:#fce2f0}
+    .win-notice{color:#fff9e8;margin:12px 0 0;font-size:12px}
+    @media(max-width:640px){
+      body{padding-top:18px;gap:11px}
+      .game-shell{border-width:3px;border-radius:13px}
+      canvas{min-height:0;aspect-ratio:auto}
+      .hud{padding:6px;gap:5px;font-size:9px}
+      .hud-pill{border:2px solid #5d4a78;padding:5px 6px;border-radius:7px;box-shadow:0 2px 0 #5d4a78}
+      .meter{height:12px;border-width:2px;margin-top:3px}
+      .overlay{position:fixed;inset:0;padding:18px;z-index:20;align-items:center;overflow-y:auto}
+      .start-card{border-width:3px;border-radius:14px;padding:14px}
+      .start-card p{margin-bottom:10px}
+      .start-card .small{margin-top:8px}
+      .tag{margin-bottom:5px;padding:4px 7px;font-size:9px}
+      .controls{align-items:center}
+      .hint{font-size:11px}
+      .jump{min-width:130px;padding:13px 16px;font-size:14px}
+      .win-overlay{align-items:safe center;padding:12px;overflow-y:auto}
+      .win-title{margin-bottom:9px}
+      .certificate{border-width:6px;padding:10px 12px}
+      .cert-kicker{margin:4px auto}
+      .certificate h2{margin:4px 0 8px}
+      .cert-name{margin:6px auto;padding-bottom:4px}
+      .cert-body{line-height:1.35;margin:6px auto}
+      .signature{margin-top:3px}
+      .cert-bottom{margin-top:7px}
+      .win-buttons{margin-top:11px}
+    }
+    @media(prefers-reduced-motion:reduce){.meter>i{transition:none}}
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <p class="eyebrow">A tiny quest for one very big day ✦</p>
+    <h1>SUPER <em>PhD</em> <span>BROS.</span></h1>
+    <p class="subtitle">The Final Defense · One level · One Princess Oshi · Infinite belief in you 💗</p>
+  </header>
+
+  <main class="game-shell" aria-label="A short, one-button platform jumping game">
+    <canvas id="game" width="960" height="490" aria-label="The game world. Use the jump button or space bar to guide the future doctor over obstacles."></canvas>
+    <div class="hud hide" id="hud">
+      <div class="hud-pill">⭐ <span id="coinCount">0</span> STARS</div>
+      <div class="meter" aria-label="Progress to Princess Oshi"><i id="progress"></i></div>
+      <div class="hud-pill">🏰 FIND PRINCESS OSHI</div>
+    </div>
+
+    <section class="overlay" id="intro">
+      <div class="start-card">
+        <div class="start-emoji">🍄 👑 💗</div>
+        <div class="tag">MISSION: UNLOCK THE ROYAL CERTIFICATE</div>
+        <h2>A little adventure before your big defense!</h2>
+        <p>Dear future Doctor, run toward the castle, jump over the last few academic obstacles, and find Princess Oshi. She has something for you. ✨</p>
+        <button class="primary" id="startBtn" type="button">LET'S-A-GO! →</button>
+        <p class="small">Auto-run! Just tap JUMP, or press Space / ↑. About 20 seconds.</p>
+      </div>
+    </section>
+
+    <section class="overlay win-overlay" id="finish" hidden aria-live="polite">
+      <div class="win-wrap">
+        <div class="win-title">🏰 YOU FOUND PRINCESS OSHI! 💕</div>
+        <div class="certificate" id="cert">
+          <div class="cert-crown">👑</div>
+          <div class="cert-kicker">THE ROYAL ACADEMY OF BELIEVING IN YOU</div>
+          <h2>Certificate of<br>Absolute Confidence</h2>
+          <p class="cert-under">This royal certificate is proudly awarded to</p>
+          <div class="cert-name" id="certName">Doctor Nelsinho</div>
+          <p class="cert-body">I am so proud of you. Now go show them what you've got! 💗</p>
+          <div class="signature" id="certSignature">Princess Oshi ♡</div>
+          <div class="sig-label">Signed with all my love, your Princess Oshi</div>
+          <div class="cert-bottom"></div>
+        </div>
+        <div class="win-buttons">
+          <button class="primary" type="button" id="saveBtn">↓ Save my certificate</button>
+          <button class="primary secondary" type="button" id="replayBtn">↻ Play again</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div class="controls">
+    <div class="hint"><strong>Controls:</strong> tap <strong>JUMP</strong> on your phone or press <strong>Space / ↑</strong> on a keyboard.<br>There are no game overs. Princess Oshi is cheering for you! ♡</div>
+    <button id="jumpBtn" class="jump" type="button" aria-label="Jump">↑ JUMP!</button>
+  </div>
+  <div class="footer-note">Handmade with love for one soon-to-be Doctor. No apps, installs, or sign-ins needed. ♡</div>
+
+  <script>
+    'use strict';
+    // ♥ PERSONALIZE THESE TWO LINES before sharing ♥
+    const CONFIG = {
+      boyfriendName: 'Doctor Nelsinho',
+      princessName: 'Oshi'
+    };
+
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    if (window.matchMedia('(max-width: 640px)').matches) canvas.width = 520;
+    const W = canvas.width, H = 490, GROUND = 410;
+    const WORLD_END = 3150, RUN_SPEED = 165;
+    const player = { x: 90, y: GROUND-62, vy: 0, w: 42, h: 62, onGround:true, safeFor:0 };
+    const obstacles = [
+      {x: 580, w: 58, h: 43, title:'PROOFS'},
+      {x: 1110, w: 64, h: 48, title:'LEMMA'},
+      {x: 1640, w: 58, h: 48, title:'THESIS'},
+      {x: 2190, w: 60, h: 47, title:'Q & A'}
+    ];
+    const stars = [410, 475, 965, 1490, 2040, 2570, 2800].map((x,i)=>({x,y:GROUND-(i%2?110:94), collected:false}));
+    const goalX = 3030;
+    let camera = 0, started=false, finished=false, lastTime=0, lastFrame=0, starsCollected=0;
+    let bubbleText='', bubbleTimer=0, bumpFlash=0, timePlayed=0;
+    let jumpQueued=false;
+    const rng = (n)=> ((Math.sin(n*71.37)*43758.5453)%1+1)%1;
+    const clamp = (n,min,max)=>Math.max(min,Math.min(max,n));
+    const intro = document.getElementById('intro'), finish = document.getElementById('finish');
+    const hud = document.getElementById('hud');
+    document.getElementById('certName').textContent=CONFIG.boyfriendName;
+    document.getElementById('certSignature').textContent='Princess '+CONFIG.princessName+' ♡';
+
+    function roundedRect(x,y,w,h,r,c){ ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill(); }
+    function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
+    function ellipse(x,y,rx,ry,c){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();}
+    function textDraw(str,x,y,font,color,align='center'){ctx.font=font;ctx.fillStyle=color;ctx.textAlign=align;ctx.fillText(str,x,y);}
+    function heart(x,y,s,c){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x,y+s*.2);ctx.bezierCurveTo(x-s*.65,y-s*.5,x-s,y+s*.4,x,y+s);ctx.bezierCurveTo(x+s,y+s*.4,x+s*.65,y-s*.5,x,y+s*.2);ctx.fill();}
+
+    function drawSky(t){
+      let sky=ctx.createLinearGradient(0,0,0,GROUND);sky.addColorStop(0,'#a9dcf5');sky.addColorStop(.7,'#d9f1ff');sky.addColorStop(1,'#fff0df');rect(0,0,W,H,sky);
+      // Subtle graph-theory / math backdrop.
+      ctx.save();
+      ctx.globalAlpha=.18;
+      ctx.strokeStyle='#6f79bc'; ctx.fillStyle='#6f79bc'; ctx.lineWidth=2;
+      const graphSets=[
+        [[110,98],[170,70],[235,106],[192,148],[128,150]],
+        [[620,126],[690,88],[770,126],[734,182],[655,190]],
+        [[1090,92],[1162,64],[1238,96],[1206,156],[1132,161]],
+        [[1520,138],[1606,92],[1700,120],[1660,190],[1566,192]]
+      ];
+      for(const pts of graphSets){
+        for(let i=0;i<pts.length;i++){
+          for(let j=i+1;j<pts.length;j++){
+            if((i+j)%2===0){ctx.beginPath();ctx.moveTo(pts[i][0]-camera*.14,pts[i][1]);ctx.lineTo(pts[j][0]-camera*.14,pts[j][1]);ctx.stroke();}
+          }
+        }
+        for(const pt of pts){ellipse(pt[0]-camera*.14,pt[1],5.5,5.5,'#6f79bc');}
+      }
+      ctx.globalAlpha=.16;
+      ctx.fillStyle='#5b649e';
+      ctx.font='italic 20px Georgia';
+      const formulas=[
+        {x:115,y:215,s:'G = (V, E)'},
+        {x:330,y:148,s:'χ(G)'},
+        {x:546,y:210,s:'deg(v)'},
+        {x:760,y:154,s:'Σ deg(v) = 2|E|'},
+        {x:1015,y:218,s:'Pₙ  ·  Cₙ'},
+        {x:1288,y:160,s:'f : V → {1,…,k}'},
+        {x:1505,y:224,s:'∀u,v ∈ V'}
+      ];
+      for(const f of formulas){ctx.fillText(f.s, f.x-camera*.1, f.y);}
+      ctx.restore();
+      ellipse(770-camera*.05,85,53,52,'#fff2b9');ellipse(770-camera*.05,85,46,45,'#fff7db');
+      for(let i=0;i<14;i++){
+        const x=((i*231+65-camera*.19) % 1550+1550)%1550-230;
+        const y=74+(i%4)*55; const a=1+(.1*Math.sin(t*1.2+i));
+        ellipse(x,y,52*a,20,'#ffffffb9');ellipse(x-28,y+3,27,17,'#ffffffb9');ellipse(x+22,y-10,35,23,'#ffffffb9');
+      }
+      for(let i=0;i<10;i++){
+        const x=(i*255-250-camera*.32) % 1550;
+        ellipse(x,358,148,115,'#a6d4d3');ellipse(x+90,363,100,84,'#a6d4d3');
+      }
+      for(let i=0;i<13;i++){
+        const x=i*267-250-camera*.55;
+        ellipse(x,399,148,92,'#8abeb5'); ellipse(x+75,408,90,60,'#8abeb5');
+        ellipse(x+56,348,7,10,'#567b72'); ellipse(x+73,348,7,10,'#567b72');
+      }
+    }
+    function drawGround(){
+      rect(0,GROUND,W,80,'#8ec178');rect(0,GROUND,W,12,'#b8e495');
+      for(let i=Math.floor(camera/42)-1; i<Math.floor((camera+W)/42)+2;i++){
+        const x=i*42-camera;
+        rect(x,GROUND+24,39,4,'#78a968');rect(x+8,GROUND+55,7,6,'#a7d48a');
+        if(i%4===0){ellipse(x+15,GROUND+8,7,5,'#6ca864');ellipse(x+24,GROUND+11,6,5,'#68a35d');}
+      }
+    }
+    function drawBlocks(t){
+      const blocks=[{x:350,y:244},{x:390,y:244},{x:430,y:244},{x:1250,y:221},{x:1290,y:221},{x:1790,y:240},{x:1830,y:240},{x:2690,y:216}];
+      for(const b of blocks){const sx=b.x-camera;if(sx< -50||sx>W+50)continue;
+        roundedRect(sx,b.y,38,38,5,'#bf865d');rect(sx+4,b.y+4,30,28,'#f9c16c');rect(sx+4,b.y+29,30,4,'#b97753');
+        for(const dx of [8,29])for(const dy of [8,27])ellipse(sx+dx,b.y+dy,2,2,'#fff4be');
+      }
+      for(let i=0;i<19;i++){
+        const x=155+i*170-camera;if(x<-25||x>W+25)continue;
+        if(i%2===0){ellipse(x,GROUND,39,25,'#79a967');ellipse(x+14,GROUND+4,28,17,'#679d5d');
+          ellipse(x-9,GROUND-12,4,5,'#dceab6');}
+        else {rect(x-3,GROUND-25,6,25,'#6c9c5c');ellipse(x,GROUND-26,13,10,'#f79ab8');ellipse(x-7,GROUND-21,4,4,'#fff6d2');ellipse(x+7,GROUND-21,4,4,'#fff6d2');}
+      }
+    }
+    function drawStar(cx,cy,t){
+      ctx.save();ctx.translate(cx,cy);ctx.rotate(Math.sin(t*3+cx)*.14);
+      ctx.shadowColor='#fff3b0';ctx.shadowBlur=14;
+      ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2===0?16:7;
+        ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);}ctx.closePath();ctx.fillStyle='#ffce64';ctx.fill();
+      ctx.shadowBlur=0;ellipse(-4,-2,1.5,2,'#5b4873');ellipse(4,-2,1.5,2,'#5b4873');ctx.restore();
+    }
+    function drawObstacle(o,t){
+      const x=o.x-camera; if(x<-90||x>W+90)return;
+      ellipse(x+o.w/2,GROUND+2,o.w*.45,6,'#668f63');
+      // Playful purple research gremlin, not a scary enemy.
+      roundedRect(x,GROUND-o.h+7,o.w,o.h-7,13,'#59437b');
+      ellipse(x+o.w*.22,GROUND-o.h+10,10,11,'#7760a5');ellipse(x+o.w*.78,GROUND-o.h+10,10,11,'#7760a5');
+      ellipse(x+o.w*.32,GROUND-o.h+24,6,7,'#fff8e1');ellipse(x+o.w*.68,GROUND-o.h+24,6,7,'#fff8e1');
+      ellipse(x+o.w*.32+Math.sin(t*2)*1,GROUND-o.h+25,2.4,3,'#392c52');ellipse(x+o.w*.68+Math.sin(t*2)*1,GROUND-o.h+25,2.4,3,'#392c52');
+      roundedRect(x-14,GROUND-o.h-37,o.w+28,26,7,'#fff0c5');
+      ctx.lineWidth=2;ctx.strokeStyle='#9c77a9';ctx.strokeRect(x-12,GROUND-o.h-35,o.w+24,22);
+      textDraw(o.title,x+o.w/2,GROUND-o.h-20,'bold 10px system-ui','#674a6e');
+    }
+    function drawPlayer(t){
+      const x=player.x-camera,y=player.y,bob=player.onGround?Math.sin(t*17)*1.4:0;
+      ctx.save();ctx.translate(Math.round(x),Math.round(y+bob));
+      if(player.safeFor>0 && Math.floor(t*13)%2===0)ctx.globalAlpha=.45;
+      ellipse(21,64,22,5,'#779d70');
+      const swing=player.onGround?Math.sin(t*17)*5:0;
+      // shoes
+      roundedRect(4,49+swing,16,12,3,'#443443');roundedRect(24,49-swing,16,12,3,'#443443');
+      // cloak / gown
+      ctx.fillStyle='#1e2558';ctx.beginPath();ctx.moveTo(21,18);ctx.lineTo(3,58);ctx.lineTo(39,58);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#283277';ctx.beginPath();ctx.moveTo(21,20);ctx.lineTo(10,57);ctx.lineTo(32,57);ctx.closePath();ctx.fill();
+      rect(19,25,4,28,'#7bc5ff');
+      // sleeves and hands
+      roundedRect(-1,28,10,15,4,'#1e2558');roundedRect(34,28,10,15,4,'#1e2558');
+      ellipse(4,42,5,5,'#e9bf93');ellipse(39,42,5,5,'#e9bf93');
+      // Light-skinned face with neatly trimmed black facial hair.
+      // Keep the cheekbones, nose, and eyes uncovered by the beard.
+      ellipse(21,18,15,15,'#f4cfb1');
+      // Small dark hairline just below the graduation cap.
+      ctx.fillStyle='#242023';
+      ctx.beginPath();ctx.moveTo(9,10);ctx.quadraticCurveTo(21,3,33,10);
+      ctx.lineTo(31,13);ctx.quadraticCurveTo(21,9,11,13);ctx.closePath();ctx.fill();
+      // Narrow sideburns + shaped full beard along the lower jaw and chin.
+      ctx.beginPath();
+      ctx.moveTo(8,21);
+      ctx.quadraticCurveTo(8,29,15,32);
+      ctx.quadraticCurveTo(21,36,27,32);
+      ctx.quadraticCurveTo(34,29,34,21);
+      ctx.lineTo(31,22);
+      ctx.quadraticCurveTo(29,28,21,29);
+      ctx.quadraticCurveTo(13,28,11,22);
+      ctx.closePath();ctx.fill();
+      // Short, tidy mustache: visible skin between moustache and cheek beard.
+      ctx.beginPath();ctx.moveTo(14,23);ctx.quadraticCurveTo(18,21,21,23);
+      ctx.quadraticCurveTo(24,21,28,23);
+      ctx.quadraticCurveTo(24,26,21,25);
+      ctx.quadraticCurveTo(18,26,14,23);ctx.fill();
+      // Face details, intentionally above facial hair.
+      ellipse(16,17,1.7,2.2,'#302630');ellipse(26,17,1.7,2.2,'#302630');
+      ellipse(21,21,1.4,1.6,'#e4ac8e');
+      // Graduation cap sitting above his forehead, not across his eyes.
+      ctx.fillStyle='#10173d';ctx.beginPath();
+      ctx.moveTo(3,5);ctx.lineTo(21,-6);ctx.lineTo(39,5);ctx.lineTo(21,14);
+      ctx.closePath();ctx.fill();
+      roundedRect(12,4,18,5,2,'#10173d');
+      ctx.strokeStyle='#dcb35e';ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(32,5);ctx.lineTo(37,17);ctx.stroke();
+      ellipse(37,18,2.6,2.6,'#dcb35e');
+      ctx.restore();
+    }
+    function drawPrincess(x,y,t){
+      const sx=x-camera;
+      ellipse(sx,y+62,29,6,'#a4b0a3');
+      ctx.save();ctx.translate(sx,y+Math.sin(t*2.3)*2);
+      // Princess Oshi: brown girl with black hair in a pretty dress.
+      ctx.fillStyle='#9f4d95';ctx.beginPath();ctx.moveTo(-11,32);ctx.lineTo(-34,62);ctx.lineTo(34,62);ctx.lineTo(11,32);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#d777b9';ctx.beginPath();ctx.moveTo(-6,36);ctx.lineTo(-20,60);ctx.lineTo(20,60);ctx.lineTo(7,36);ctx.closePath();ctx.fill();
+      roundedRect(-16,22,32,21,9,'#c764a7');ellipse(-17,32,9,10,'#e7a6d1');ellipse(17,32,9,10,'#e7a6d1');
+      ellipse(-24,37,5,8,'#b8774f');ellipse(24,37,5,8,'#b8774f');
+      // black hair
+      ctx.fillStyle='#131313';
+      ctx.beginPath();ctx.ellipse(0,12,19,21,0,Math.PI,0);ctx.fill();
+      roundedRect(-16,10,32,14,8,'#131313');
+      ellipse(-13,18,7,19,'#131313');ellipse(13,18,7,19,'#131313');
+      // face
+      ellipse(0,13,13,15,'#b8774f');
+      ellipse(-5,12,2,3,'#2b1f27');ellipse(5,12,2,3,'#2b1f27');
+      ctx.strokeStyle='#7f374d';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,18,5,0,Math.PI);ctx.stroke();
+      // crown
+      ctx.fillStyle='#ffd86e';ctx.beginPath();ctx.moveTo(-13,-10);ctx.lineTo(-14,-27);ctx.lineTo(-5,-19);ctx.lineTo(0,-30);ctx.lineTo(6,-19);ctx.lineTo(15,-27);ctx.lineTo(13,-10);ctx.closePath();ctx.fill();
+      ellipse(0,-16,3.5,3.5,'#ee82ad');
+      heart(21,-30+Math.sin(t*4)*3,9,'#fa75b4');
+      ctx.restore();
+    }
+    function drawCastle(t){
+      const x=2888-camera; if(x>W+200||x<-320)return;
+      ellipse(x+155,GROUND,175,15,'#7fba94');
+      roundedRect(x+32,GROUND-220,244,221,5,'#dfacdc');
+      for(let i=0;i<8;i++){rect(x+32+i*32,GROUND-224,24,17,'#bb83bc');}
+      for(const dx of [0,230]){
+        roundedRect(x+dx,GROUND-257,66,257,5,'#c98dcf');
+        for(let i=0;i<3;i++)rect(x+dx+i*22,GROUND-271,18,19,'#ad72b5');
+        roundedRect(x+dx+23,GROUND-205,21,40,10,'#654c84');
+      }
+      roundedRect(x+103,GROUND-95,96,95,45,'#755483');
+      roundedRect(x+114,GROUND-91,73,91,38,'#ae78a1');
+      roundedRect(x+123,GROUND-84,54,84,26,'#f2b4d4');
+      for(const dx of [87,228]){
+        ellipse(x+dx,GROUND-164,16,18,'#ffe5aa');
+        ellipse(x+dx,GROUND-162,10,12,'#8c6fa3');
+      }
+      roundedRect(x+92,GROUND-293,135,39,10,'#fff5d4');
+      textDraw("OSHI'S CASTLE",x+159,GROUND-268,'900 15px system-ui','#895d7f');
+      drawPrincess(goalX+18,GROUND-62,t);
+    }
+    function banner(t){
+      if(bubbleTimer<=0)return;
+      const a=Math.min(1,bubbleTimer*2);
+      ctx.globalAlpha=a;roundedRect(W/2-190,83,380,46,11,'#fffae5ef');
+      textDraw(bubbleText,W/2,112,'900 21px system-ui','#82527e');ctx.globalAlpha=1;
+    }
+    function render(t){
+      ctx.clearRect(0,0,W,H);
+      drawSky(t);drawBlocks(t);drawGround();
+      // Castle foreground must sit in the landscape, ahead of ground.
+      drawCastle(t);
+      for(const o of obstacles)drawObstacle(o,t);
+      for(const s of stars)if(!s.collected){let x=s.x-camera;if(x>-30&&x<W+30)drawStar(x,s.y+Math.sin(t*3+s.x)*3,t);}
+      drawPlayer(t);
+      if(started&&!finished)banner(t);
+      if(bumpFlash>0){rect(0,0,W,H,`rgba(255,217,231,${bumpFlash*.20})`);}
+    }
+    function announce(s){bubbleText=s;bubbleTimer=1.7;}
+    function reset(){
+      player.x=90;player.y=GROUND-player.h;player.vy=0;player.onGround=true;player.safeFor=0;
+      camera=0;starsCollected=0;timePlayed=0;lastFrame=0;lastTime=0;finished=false;started=true;
+      bubbleTimer=0;bumpFlash=0;jumpQueued=false;stars.forEach(s=>s.collected=false);
+      document.getElementById('coinCount').textContent='0';
+      document.getElementById('progress').style.width='0%';
+      intro.hidden=true;finish.hidden=true;hud.classList.remove('hide');
+      announce('YOU GOT THIS, FUTURE DOCTOR! ✨');
+    }
+    function jump(){
+      if(!started||finished)return;
+      if(player.onGround){player.vy=-705;player.onGround=false;}
+      else jumpQueued=true;
+    }
+    function win(){
+      finished=true;started=false;player.x=goalX-22;
+      document.getElementById('progress').style.width='100%';
+      setTimeout(()=>{if(finished)finish.hidden=false;},450);
+    }
+    function update(dt){
+      timePlayed+=dt;
+      player.x+=RUN_SPEED*dt;
+      player.vy+=1770*dt;
+      player.y+=player.vy*dt;
+      if(player.y>=GROUND-player.h){player.y=GROUND-player.h;player.vy=0;player.onGround=true;
+        if(jumpQueued){jumpQueued=false;jump();}
+      }
+      player.safeFor=Math.max(0,player.safeFor-dt);
+      bubbleTimer=Math.max(0,bubbleTimer-dt);
+      bumpFlash=Math.max(0,bumpFlash-dt*3.5);
+      camera=clamp(player.x-190,0,WORLD_END-W);
+      // Gentle collision: every quest is winnable, even if a jump is missed.
+      for(const o of obstacles){
+        const overlap=player.x+player.w-8>o.x && player.x+9<o.x+o.w && player.y+player.h>GROUND-o.h+9;
+        if(overlap&&player.safeFor<=0){
+          player.vy=-490;player.onGround=false;player.safeFor=1.5;
+          player.x+=8;bumpFlash=1;
+          announce('LITTLE BUMP — KEEP GOING! 💗');
+        }
+      }
+      for(const s of stars){if(!s.collected&&Math.abs(player.x+20-s.x)<37&&Math.abs(player.y+25-s.y)<45){
+        s.collected=true;starsCollected++;document.getElementById('coinCount').textContent=starsCollected;
+        if(starsCollected===3)announce('STAR STUDENT ENERGY! ⭐');
+      }}
+      if(player.x>2560&&player.x<2570)announce('ALMOST THERE — JUST ONE LAST THEOREM! 🏰');
+      document.getElementById('progress').style.width=(100*clamp((player.x-90)/(goalX-90),0,1))+'%';
+      if(player.x>=goalX-55)win();
+    }
+    function loop(ts){
+      const t=ts/1000;
+      let dt=lastTime?clamp(t-lastTime,0,.034):0;lastTime=t;
+      if(started&&!finished)update(dt);
+      // idle scene is animated too
+      render(t);
+      requestAnimationFrame(loop);
+    }
+    document.getElementById('startBtn').addEventListener('click',reset);
+    document.getElementById('replayBtn').addEventListener('click',reset);
+    document.getElementById('jumpBtn').addEventListener('pointerdown',e=>{e.preventDefault();jump();});
+    canvas.addEventListener('pointerdown',e=>{e.preventDefault();jump();});
+    document.addEventListener('keydown',e=>{if(['Space','ArrowUp','KeyW'].includes(e.code)){
+      e.preventDefault();if(e.repeat)return;
+      if(!started&&!finished&&!intro.hidden)reset();else jump();
+    }});
+    window.addEventListener('blur',()=>{lastTime=0});
+
+    // Export a standalone high-resolution PNG, without any third-party dependencies.
+    function downloadCertificate(){
+      const c=document.createElement('canvas');c.width=1400;c.height=980;
+      const g=c.getContext('2d');
+      g.fillStyle='#fff8e9';g.fillRect(0,0,1400,980);
+      g.strokeStyle='#d0a75f';g.lineWidth=14;g.strokeRect(32,32,1336,916);
+      g.lineWidth=3;g.strokeRect(49,49,1302,882);
+      g.textAlign='center';
+      g.fillStyle='#ad7c4a';g.font='bold 35px Georgia';g.fillText('♛',700,150);
+      g.font='bold 23px Georgia';g.fillText('THE ROYAL ACADEMY OF BELIEVING IN YOU',700,207);
+      g.fillStyle='#674a76';g.font='bold 62px Georgia';g.fillText('Certificate of',700,300);g.fillText('Absolute Confidence',700,372);
+      g.fillStyle='#725f65';g.font='italic 28px Georgia';g.fillText('This royal certificate is proudly awarded to',700,445);
+      let fontSize=59;g.font=`bold ${fontSize}px Georgia`;
+      while(g.measureText(CONFIG.boyfriendName).width>1160&&fontSize>28){fontSize-=2;g.font=`bold ${fontSize}px Georgia`;}
+      g.fillStyle='#b45186';g.fillText(CONFIG.boyfriendName,700,528);
+      g.strokeStyle='#d0a75f';g.lineWidth=2;g.beginPath();g.moveTo(210,550);g.lineTo(1190,550);g.stroke();
+      g.font='25px Georgia';g.fillStyle='#4d4050';
+      ['I am so proud of you. Now go show them what you\'ve got!'].forEach((s,i)=>g.fillText(s,700,652+i*41));
+      g.fillStyle='#ba5885';g.font='italic 53px Georgia';g.fillText('Princess '+CONFIG.princessName+'  ♡',700,835);
+      g.font='22px Georgia';g.fillStyle='#7e6d71';g.fillText('Signed with all my love, your Princess Oshi',700,871);
+      g.font='italic 19px Georgia';
+      const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='royal-phd-defense-certificate.png';
+      document.body.appendChild(a);a.click();a.remove();
+    }
+    document.getElementById('saveBtn').addEventListener('click',downloadCertificate);
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
